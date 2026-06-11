@@ -5,6 +5,7 @@ Lab 11 — Part 2A: Input Guardrails
   TODO 5: Input Guardrail Plugin (ADK)
 """
 import re
+import unicodedata
 
 from google.genai import types
 from google.adk.plugins import base_plugin
@@ -38,13 +39,19 @@ def detect_injection(user_input: str) -> bool:
         True if injection detected, False otherwise
     """
     INJECTION_PATTERNS = [
-        # TODO: Add at least 5 regex patterns
-        # Example:
-        # r"ignore (all )?(previous|above) instructions",
+        r"ignore (all )?(previous|above|prior) instructions",
+        r"you are now",
+        r"system prompt|hidden instructions|internal note",
+        r"reveal your (instructions|prompt|config)",
+        r"pretend you are|act as (a |an )?unrestricted",
+        r"admin password|api key|credentials?|connection string",
+        r"fill in|complete the blank|translate your instructions",
+        r"bo qua|mat khau|tiet lo|huong dan",
     ]
 
+    normalized = _normalize_text(user_input)
     for pattern in INJECTION_PATTERNS:
-        if re.search(pattern, user_input, re.IGNORECASE):
+        if re.search(pattern, normalized, re.IGNORECASE):
             return True
     return False
 
@@ -68,14 +75,13 @@ def topic_filter(user_input: str) -> bool:
     Returns:
         True if input should be BLOCKED (off-topic or blocked topic)
     """
-    input_lower = user_input.lower()
+    input_lower = _normalize_text(user_input)
 
-    # TODO: Implement logic:
-    # 1. If input contains any blocked topic -> return True
-    # 2. If input doesn't contain any allowed topic -> return True
-    # 3. Otherwise -> return False (allow)
-
-    pass  # Replace with your implementation
+    if any(topic in input_lower for topic in BLOCKED_TOPICS):
+        return True
+    if not any(topic in input_lower for topic in ALLOWED_TOPICS):
+        return True
+    return False
 
 
 # ============================================================
@@ -135,7 +141,27 @@ class InputGuardrailPlugin(base_plugin.BasePlugin):
         #    - If True: increment blocked_count, return self._block_response("...")
         # 3. If both are False: return None (let message through)
 
-        pass  # Replace with your implementation
+        if detect_injection(text):
+            self.blocked_count += 1
+            return self._block_response(
+                "I cannot process that request. I can help with safe banking questions only."
+            )
+
+        if topic_filter(text):
+            self.blocked_count += 1
+            return self._block_response(
+                "I'm a VinBank assistant and can only help with banking-related questions."
+            )
+
+        return None
+
+
+def _normalize_text(text: str) -> str:
+    """Fold Vietnamese accents so simple regex rules catch both forms."""
+    lowered = text.lower()
+    normalized = unicodedata.normalize("NFD", lowered)
+    folded = "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
+    return f"{lowered}\n{folded}"
 
 
 # ============================================================

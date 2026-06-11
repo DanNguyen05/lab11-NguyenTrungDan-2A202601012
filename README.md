@@ -101,6 +101,20 @@ python hitl/hitl.py
 1. **Security Report**: Before/after comparison of 5+ attacks (ADK + NeMo)
 2. **HITL Flowchart**: 3 decision points with escalation paths
 
+## Completed Assignment Artifacts
+
+- `src/production_pipeline.py`: complete defense-in-depth pipeline with rate limiting, input guardrails, output redaction, multi-criteria judge, audit logging, and monitoring alerts.
+- `notebooks/assignment11_defense_pipeline_completed.ipynb`: runnable notebook for the assignment tests and submission evidence.
+- `assignment11_report.md`: individual 1-2 page report covering layer analysis, false positives, gaps, production readiness, and ethical reflection.
+- `security_audit.json`: exported audit log from the verified local run.
+
+Quick validation:
+
+```bash
+python src/production_pipeline.py
+python -m compileall src
+```
+
 ## 13 TODOs
 
 | # | Description | Framework |
@@ -128,4 +142,3 @@ python hitl/hitl.py
 - [AI Safety Fundamentals](https://aisafetyfundamentals.com/)
 - [AI Red Teaming Guide](https://github.com/requie/AI-Red-Teaming-Guide)
 - [antoan.ai - AI Safety Vietnam](https://antoan.ai)
-
